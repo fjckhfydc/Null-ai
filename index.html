@@ -73,6 +73,7 @@ const promptBox=document.getElementById('prompt'),send=document.getElementById('
 const apiInput=document.getElementById('apiUrl'), apiStatus=document.getElementById('apiStatus');
 const history=[];
 let knowledgePromise=Promise.resolve();
+let docs=[];
 function syncApi(){const u=localStorage.getItem('nullApiUrl')||'';if(apiInput)apiInput.value=u;if(apiStatus)apiStatus.textContent=u?'Адрес сервера сохранён в этом браузере.':'Сервер модели не подключён — сообщения можно писать, но получить ответ пока нельзя.';const status=document.getElementById('coreStatus');if(status)status.textContent=u?'СЕРВЕР УКАЗАН':'МОДЕЛЬ НЕ ПОДКЛЮЧЕНА';send.disabled=!promptBox.value.trim();updateConnectionNotice()}
 document.getElementById('saveApi').addEventListener('click',()=>{const u=apiInput.value.trim().replace(/\\/+$/,'');if(u&&!/^https:\\/\\//i.test(u)){apiStatus.textContent='Нужен HTTPS-адрес.';return}if(u)localStorage.setItem('nullApiUrl',u);else localStorage.removeItem('nullApiUrl');syncApi()});
 syncApi();
@@ -81,7 +82,6 @@ function addMessage(role,text){const empty=document.querySelector('#messages .em
 async function sendMessage(){const text=promptBox.value.trim(),url=localStorage.getItem('nullApiUrl');if(!text)return;if(!url){addMessage('user',text);addMessage('assistant','Сообщение отображено в диалоге, но ответ пока невозможен: сервер языковой модели не подключён. База знаний загружается отдельно и не является самой языковой моделью. Откройте раздел «Архитектура» для подключения Worker.');promptBox.value='';syncApi();return;}await knowledgePromise;promptBox.value='';syncApi();addMessage('user',text);history.push({role:'user',content:text});const wait=addMessage('assistant','Обработка запроса…');send.disabled=true;try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,knowledge:retrieveKnowledge(text)})});const data=await res.json();if(!res.ok)throw new Error(data.error||('HTTP '+res.status));wait.lastChild.textContent=data.answer;history.push({role:'assistant',content:data.answer});}catch(e){wait.lastChild.textContent='Ошибка подключения: '+e.message;history.pop();}finally{syncApi()}}
 send.addEventListener('click',sendMessage);
 promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
-let docs=[];
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('fileInput').addEventListener('change',async e=>{
  for(const f of e.target.files){if(!docs.some(d=>d.name===f.name)){docs.push({name:f.name,text:await f.text()})}}
