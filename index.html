@@ -96,8 +96,8 @@ function renderDocs(){
 
 async function loadBuiltInKnowledge(){
  const sources=[
-  {name:'seed-01.md',url:'https://raw.githubusercontent.com/fjckhfydc/Null-ai/main/knowledge/seed-01.md'},
-  {name:'seed-02.md',url:'https://raw.githubusercontent.com/fjckhfydc/Null-ai/main/knowledge/seed-02.md'}
+  {name:'seed-01.md',url:'./knowledge/seed-01.md'},
+  {name:'seed-02.md',url:'./knowledge/seed-02.md'}
  ];
  await Promise.all(sources.map(async source=>{
   if(docs.some(d=>d.name===source.name))return;
