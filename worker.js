@@ -20,7 +20,7 @@ export default {
       if (!Array.isArray(body.messages) || body.messages.length === 0) {
         return Response.json({ error: "Нет сообщений для модели." }, { status: 400, headers });
       }
-      const knowledge = String(body.knowledge || "").slice(0, 40000);\n      const messages = body.messages.slice(-20).map(m => ({
+      const knowledge = String(body.knowledge || "").slice(0, 90000);\n      const messages = body.messages.slice(-20).map(m => ({
         role: ["user", "assistant"].includes(m.role) ? m.role : "user",
         content: String(m.content || "").slice(0, 12000)
       }));
