@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090b0f">
-<title>NULL AI — Intelligence without a persona</title>
+<title>NULL AI — Интеллект без искусственной личности</title>
 <style>
 :root{color-scheme:dark;--bg:#090b0f;--panel:#10141b;--panel2:#0c1016;--line:#202936;--muted:#778393;--text:#e7edf5;--accent:#c8d4e3;--green:#9ad7b0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#172130 0%,transparent 55%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -26,9 +26,9 @@ main{display:flex;flex-direction:column;min-width:0;min-height:100vh}.top{height
 <body>
 <div class="shell">
 <aside>
-  <div class="brand"><div class="mark">N/</div><div><strong>NULL AI</strong><small>INTELLIGENCE WITHOUT A PERSONA</small></div></div>
+  <div class="brand"><div class="mark">N/</div><div><strong>NULL AI</strong><small>ИНТЕЛЛЕКТ БЕЗ ИСКУССТВЕННОЙ ЛИЧНОСТИ</small></div></div>
   <button class="newchat" id="newChat">＋ Новый диалог</button>
-  <div><div class="navlabel">СИСТЕМА</div><nav class="nav">
+  <div><div class="navlabel">РАЗДЕЛЫ</div><nav class="nav">
     <button class="active" data-panel="chat">Диалог</button>
     <button data-panel="database">База знаний</button>
     <button data-panel="status">Архитектура</button>
@@ -36,10 +36,10 @@ main{display:flex;flex-direction:column;min-width:0;min-height:100vh}.top{height
   <div class="sidebottom"><div class="status"><span class="dot"></span><span>CORE НЕ ПОДКЛЮЧЁН</span></div><p>Прототип интерфейса · build 0.1</p></div>
 </aside>
 <main>
-  <header class="top"><span>NULL SYSTEM / <span id="crumb">DIALOGUE</span></span><div class="topright"><span class="tag">LOCAL INTERFACE</span><span>v0.1.0</span></div></header>
+  <header class="top"><span>СИСТЕМА NULL / <span id="crumb">ДИАЛОГ</span></span><div class="topright"><span class="tag">РУССКИЙ · RU</span><span>версия 0.1.0</span></div></header>
   <div class="content">
     <section class="panel active" id="chat">
-      <div class="hero"><div class="eyebrow">INDEPENDENT SYSTEM PROJECT</div><h1>NULL AI</h1><p>Интеллект без искусственной личности.</p><div class="rule"></div></div>
+      <div class="hero"><div class="eyebrow">НЕЗАВИСИМЫЙ ПРОЕКТ ИИ</div><h1>NULL AI</h1><p>Интеллект без искусственной личности.</p><div class="rule"></div></div>
       <div class="notice"><b>Честный статус:</b> языковая модель ещё не подключена. Этот интерфейс не выдаёт себя за работающий ИИ.</div>
       <div class="chat" id="messages"><div class="empty"><div class="symbol">⌁</div>Ожидание подключения NULL CORE</div></div>
       <div class="composer"><textarea id="prompt" placeholder="Введите запрос… (пока доступен только интерфейс)" rows="2"></textarea><div class="composebottom"><span class="hint">ENTER — отправить · SHIFT + ENTER — новая строка</span><button class="send" id="send" disabled>Отправить ↗</button></div></div>
@@ -60,12 +60,12 @@ main{display:flex;flex-direction:column;min-width:0;min-height:100vh}.top{height
       <div class="box"><h3>06 / NULL INTERFACE</h3><p>Текущая версия: адаптивный интерфейс, навигация и локальный импорт текстовых файлов.</p></div>
     </section>
   </div>
-  <div class="footer">NULL AI DOES NOT CLAIM CAPABILITIES THAT ARE NOT CONNECTED.</div>
+  <div class="footer">NULL AI НЕ ЗАЯВЛЯЕТ О ВОЗМОЖНОСТЯХ, КОТОРЫЕ ЕЩЁ НЕ ПОДКЛЮЧЕНЫ.</div>
 </main>
 </div>
 <script>
 const tabs=[...document.querySelectorAll('[data-panel]')], panels=[...document.querySelectorAll('.panel')];
-function show(name){tabs.forEach(b=>b.classList.toggle('active',b.dataset.panel===name));panels.forEach(p=>p.classList.toggle('active',p.id===name));document.getElementById('crumb').textContent=name.toUpperCase()}
+function show(name){tabs.forEach(b=>b.classList.toggle('active',b.dataset.panel===name));panels.forEach(p=>p.classList.toggle('active',p.id===name));document.getElementById('crumb').textContent=({chat:'ДИАЛОГ',database:'БАЗА ЗНАНИЙ',status:'АРХИТЕКТУРА'})[name]||name}
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.panel)));
 document.getElementById('newChat').addEventListener('click',()=>{document.getElementById('messages').innerHTML='<div class="empty"><div class="symbol">⌁</div>Ожидание подключения NULL CORE</div>';document.getElementById('prompt').value='';show('chat')});
 const promptBox=document.getElementById('prompt'),send=document.getElementById('send');
