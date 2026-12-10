@@ -45,10 +45,10 @@ main{display:flex;flex-direction:column;min-width:0;min-height:100vh}.top{height
       <div class="composer"><textarea id="prompt" placeholder="Напишите сообщение NULL…" rows="2"></textarea><div class="composebottom"><span class="hint">ENTER — отправить · SHIFT + ENTER — новая строка</span><button class="send" id="send" disabled>Отправить ↗</button></div></div>
     </section>
     <section class="panel" id="database">
-      <h2 class="sectiontitle">БАЗА ЗНАНИЙ</h2><p class="sub">Текстовые источники хранятся в этом браузере. При отправке вопроса их содержимое передаётся через защищённый Worker выбранной модели.</p>
+      <h2 class="sectiontitle">БАЗА ЗНАНИЙ</h2><p class="sub">Структурированная база NULL CORE загружается с GitHub Pages; поиск выбирает подходящие фрагменты. Дополнительные документы можно импортировать локально.</p>
       <div class="box"><h3>КОЛЛЕКЦИЯ</h3><div class="metric" id="fileCount">0</div><p>Добавленных текстовых файлов</p><label class="upload">＋ Импортировать .txt / .md<input type="file" id="fileInput" accept=".txt,.md,text/plain" multiple></label><div class="filelist" id="fileList">Источники ещё не добавлены.</div></div>
       <div class="box"><h3>ОБЪЁМ ДАННЫХ</h3><div class="metric" id="tokenCount">0</div><p>Приблизительное количество токенов (оценка по символам, не точный токенизатор).</p></div>
-      <div class="notice">Подключён базовый режим: содержимое импортированных документов передаётся модели как справочный контекст. Умный поиск по отдельным фрагментам (RAG) и векторный индекс — следующий этап.</div>
+      <div class="notice">Подключён базовый режим: содержимое импортированных документов передаётся модели как справочный контекст. Сейчас используется поиск по словам и тегам; векторный индекс можно добавить отдельно.</div>
     </section>
     <section class="panel" id="status">
       <h2 class="sectiontitle">АРХИТЕКТУРА СИСТЕМЫ</h2><p class="sub">Компоненты, которые предстоит реализовать. Ничего не помечено готовым без фактической реализации.</p>
@@ -97,15 +97,23 @@ function renderDocs(){
 
 async function loadBuiltInKnowledge(){
  const sources=[
-  {name:'seed-01.md',url:'./knowledge/seed-01.md'},
-  {name:'seed-02.md',url:'./knowledge/seed-02.md'}
+  {name:'NULL CORE / структурированная база',url:'./database/core.json',type:'json'},
+  {name:'seed-01.md',url:'./knowledge/seed-01.md',type:'text'},
+  {name:'seed-02.md',url:'./knowledge/seed-02.md',type:'text'}
  ];
  await Promise.all(sources.map(async source=>{
   if(docs.some(d=>d.name===source.name))return;
   try{
    const response=await fetch(source.url,{cache:'no-store'});
    if(!response.ok)throw new Error('HTTP '+response.status);
-   docs.push({name:source.name,text:await response.text()});
+   if(source.type==='json'){
+    const db=await response.json();
+    const text=(db.records||[]).map(r=>'['+r.id+' / '+r.category+' / '+r.title+']\\nТеги: '+(r.tags||[]).join(', ')+'\\n'+r.content).join('\\n\\n');
+    docs.push({name:source.name,text,records:db.records||[]});
+    window.nullDatabaseMeta={name:db.database,version:db.schema_version,records:db.record_count,loaded:(db.records||[]).length};
+   }else{
+    docs.push({name:source.name,text:await response.text()});
+   }
   }catch(error){console.warn('Не удалось загрузить базу NULL:',source.name,error)}
  }));
  renderDocs();
