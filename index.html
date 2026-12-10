@@ -74,6 +74,8 @@ const apiInput=document.getElementById('apiUrl'), apiStatus=document.getElementB
 const history=[];
 let knowledgePromise=Promise.resolve();
 let docs=[];
+let databaseState='loading';
+let databaseErrors=[];
 function syncApi(){const u=localStorage.getItem('nullApiUrl')||'';if(apiInput)apiInput.value=u;if(apiStatus)apiStatus.textContent=u?'Адрес сервера сохранён в этом браузере.':'Сервер модели не подключён — сообщения можно писать, но получить ответ пока нельзя.';const status=document.getElementById('coreStatus');if(status)status.textContent=u?'СЕРВЕР УКАЗАН':'МОДЕЛЬ НЕ ПОДКЛЮЧЕНА';send.disabled=!promptBox.value.trim();updateConnectionNotice()}
 document.getElementById('saveApi').addEventListener('click',()=>{const u=apiInput.value.trim().replace(/\\/+$/,'');if(u&&!/^https:\\/\\//i.test(u)){apiStatus.textContent='Нужен HTTPS-адрес.';return}if(u)localStorage.setItem('nullApiUrl',u);else localStorage.removeItem('nullApiUrl');syncApi()});
 syncApi();
@@ -87,7 +89,7 @@ document.getElementById('fileInput').addEventListener('change',async e=>{
  for(const f of e.target.files){if(!docs.some(d=>d.name===f.name)){docs.push({name:f.name,text:await f.text()})}}
  renderDocs();e.target.value='';
 });
-function updateConnectionNotice(){const el=document.getElementById('connectionNotice');if(!el)return;const loaded=docs.length;const url=localStorage.getItem('nullApiUrl')||'';el.innerHTML=loaded?'<b>База знаний подключена:</b> загружено '+loaded+' источника(ов). '+(url?'Сервер модели указан.':'Сервер модели пока не подключён — можно писать сообщения, но для ответов нужно подключить Worker.'):'<b>База знаний загружается:</b> встроенные файлы ещё не подтверждены.';}
+function updateConnectionNotice(){const el=document.getElementById('connectionNotice');if(!el)return;const loaded=docs.length;const url=localStorage.getItem('nullApiUrl')||'';if(databaseState==='loading'){el.textContent='База знаний загружается… Успешно загружено источников: '+loaded+'.';return;}if(databaseState==='error'){el.textContent='Не удалось загрузить часть базы: '+databaseErrors.join('; ')+'. Уже загружено источников: '+loaded+'.';return;}el.innerHTML='<b>База знаний подключена:</b> загружено '+loaded+' источника(ов). '+(url?'Сервер модели указан.':'Сервер модели пока не подключён — можно писать сообщения, но для ответов нужно подключить Worker.');}
 function renderDocs(){
  document.getElementById('fileCount').textContent=docs.length;
  const chars=docs.reduce((n,d)=>n+d.text.length,0);
@@ -103,24 +105,36 @@ async function loadBuiltInKnowledge(){
   {name:'seed-01.md',url:'./knowledge/seed-01.md',type:'text'},
   {name:'seed-02.md',url:'./knowledge/seed-02.md',type:'text'}
  ];
- await Promise.all(sources.map(async source=>{
-  if(docs.some(d=>d.name===source.name))return;
+ databaseErrors=[];
+ const results=await Promise.all(sources.map(async source=>{
+  if(docs.some(d=>d.name===source.name))return true;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),10000);
   try{
-   const response=await fetch(source.url,{cache:'no-store'});
+   const response=await fetch(new URL(source.url,document.baseURI).href,{signal:controller.signal,cache:'no-store'});
    if(!response.ok)throw new Error('HTTP '+response.status);
    if(source.type==='json'){
     const db=await response.json();
-    const text=(db.records||[]).map(r=>'['+r.id+' / '+r.category+' / '+r.title+']\\nТеги: '+(r.tags||[]).join(', ')+'\\n'+r.content).join('\\n\\n');
-    docs.push({name:source.name,text,records:db.records||[]});
-    window.nullDatabaseMeta={name:db.database,version:db.schema_version,records:db.record_count,loaded:(db.records||[]).length};
+    if(!db||!Array.isArray(db.records))throw new Error('неверный формат JSON');
+    const text=db.records.map(r=>'['+(r.id||'')+' / '+(r.category||'')+' / '+(r.title||'')+']\nТеги: '+(Array.isArray(r.tags)?r.tags.join(', '):'')+'\n'+(r.content||'')).join('\n\n');
+    docs.push({name:source.name,text,records:db.records});
+    window.nullDatabaseMeta={name:db.database,version:db.schema_version,records:db.record_count,loaded:db.records.length};
    }else{
-    docs.push({name:source.name,text:await response.text()});
+    const text=await response.text();
+    if(!text.trim())throw new Error('пустой файл');
+    docs.push({name:source.name,text});
    }
-  }catch(error){console.warn('Не удалось загрузить базу NULL:',source.name,error)}
+   return true;
+  }catch(error){
+   databaseErrors.push(source.name+': '+(error.name==='AbortError'?'тайм-аут':error.message));
+   console.error('NULL DB load failed',source.name,error);
+   return false;
+  }finally{clearTimeout(timeout)}
  }));
+ databaseState=results.some(Boolean)?'ready': 'error';
+ if(databaseErrors.length)databaseState='error';
  renderDocs();
 }
-
 function retrieveKnowledge(query){
  const stop=new Set(['что','это','как','для','или','при','если','где','когда','почему','можно','нужно','такой','такая','такое','этот','эта','эти','его','ее','они','она','оно','быть','есть','чем','какой','какая','какие','про','над','под','the','and','for','with','from','that','this','are','was']);
  const terms=[...new Set((query.toLowerCase().match(/[а-яёa-z0-9]{3,}/g)||[]).filter(w=>!stop.has(w)))];
