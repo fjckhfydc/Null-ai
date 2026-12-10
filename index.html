@@ -45,10 +45,10 @@ main{display:flex;flex-direction:column;min-width:0;min-height:100vh}.top{height
       <div class="composer"><textarea id="prompt" placeholder="Напишите сообщение NULL…" rows="2"></textarea><div class="composebottom"><span class="hint">ENTER — отправить · SHIFT + ENTER — новая строка</span><button class="send" id="send" disabled>Отправить ↗</button></div></div>
     </section>
     <section class="panel" id="database">
-      <h2 class="sectiontitle">БАЗА ЗНАНИЙ</h2><p class="sub">Локальный прототип импорта текстовых источников. Файлы остаются в этом браузере и не отправляются на сервер.</p>
+      <h2 class="sectiontitle">БАЗА ЗНАНИЙ</h2><p class="sub">Текстовые источники хранятся в этом браузере. При отправке вопроса их содержимое передаётся через защищённый Worker выбранной модели.</p>
       <div class="box"><h3>КОЛЛЕКЦИЯ</h3><div class="metric" id="fileCount">0</div><p>Добавленных текстовых файлов</p><label class="upload">＋ Импортировать .txt / .md<input type="file" id="fileInput" accept=".txt,.md,text/plain" multiple></label><div class="filelist" id="fileList">Источники ещё не добавлены.</div></div>
       <div class="box"><h3>ОБЪЁМ ДАННЫХ</h3><div class="metric" id="tokenCount">0</div><p>Приблизительное количество токенов (оценка по символам, не точный токенизатор).</p></div>
-      <div class="notice">Импорт сейчас нужен для проверки структуры. Поиск по документам, векторные индексы и подключение к модели будут отдельными этапами.</div>
+      <div class="notice">Подключён базовый режим: содержимое импортированных документов передаётся модели как справочный контекст. Умный поиск по отдельным фрагментам (RAG) и векторный индекс — следующий этап.</div>
     </section>
     <section class="panel" id="status">
       <h2 class="sectiontitle">АРХИТЕКТУРА СИСТЕМЫ</h2><p class="sub">Компоненты, которые предстоит реализовать. Ничего не помечено готовым без фактической реализации.</p>
@@ -77,7 +77,7 @@ document.getElementById('saveApi').addEventListener('click',()=>{const u=apiInpu
 syncApi();
 promptBox.addEventListener('input',syncApi);
 function addMessage(role,text){const empty=document.querySelector('#messages .empty');if(empty)empty.remove();const el=document.createElement('div');el.className='msg '+(role==='user'?'user':'system');const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'ВЫ':'NULL';const body=document.createElement('div');body.textContent=text;el.append(who,body);document.getElementById('messages').append(el);el.scrollIntoView({block:'nearest'});return el}
-async function sendMessage(){const text=promptBox.value.trim(),url=localStorage.getItem('nullApiUrl');if(!text||!url)return;promptBox.value='';syncApi();addMessage('user',text);history.push({role:'user',content:text});const wait=addMessage('assistant','Обработка запроса…');send.disabled=true;try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});const data=await res.json();if(!res.ok)throw new Error(data.error||('HTTP '+res.status));wait.lastChild.textContent=data.answer;history.push({role:'assistant',content:data.answer});}catch(e){wait.lastChild.textContent='Ошибка подключения: '+e.message;history.pop();}finally{syncApi()}}
+async function sendMessage(){const text=promptBox.value.trim(),url=localStorage.getItem('nullApiUrl');if(!text||!url)return;promptBox.value='';syncApi();addMessage('user',text);history.push({role:'user',content:text});const wait=addMessage('assistant','Обработка запроса…');send.disabled=true;try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,knowledge:docs.map(d=>'### '+d.name+'\\n'+d.text).join('\\n\\n').slice(0,40000)})});const data=await res.json();if(!res.ok)throw new Error(data.error||('HTTP '+res.status));wait.lastChild.textContent=data.answer;history.push({role:'assistant',content:data.answer});}catch(e){wait.lastChild.textContent='Ошибка подключения: '+e.message;history.pop();}finally{syncApi()}}
 send.addEventListener('click',sendMessage);
 promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
 let docs=[];
