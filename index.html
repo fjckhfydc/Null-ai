@@ -72,12 +72,13 @@ document.getElementById('newChat').addEventListener('click',()=>{document.getEle
 const promptBox=document.getElementById('prompt'),send=document.getElementById('send');
 const apiInput=document.getElementById('apiUrl'), apiStatus=document.getElementById('apiStatus');
 const history=[];
+let knowledgePromise=Promise.resolve();
 function syncApi(){const u=localStorage.getItem('nullApiUrl')||'';if(apiInput)apiInput.value=u;if(apiStatus)apiStatus.textContent=u?'Адрес сервера сохранён в этом браузере.':'Сервер не подключён.';const status=document.getElementById('coreStatus');if(status)status.textContent=u?'АДРЕС CORE УКАЗАН':'CORE НЕ ПОДКЛЮЧЁН';send.disabled=!promptBox.value.trim()||!u}
 document.getElementById('saveApi').addEventListener('click',()=>{const u=apiInput.value.trim().replace(/\\/+$/,'');if(u&&!/^https:\\/\\//i.test(u)){apiStatus.textContent='Нужен HTTPS-адрес.';return}if(u)localStorage.setItem('nullApiUrl',u);else localStorage.removeItem('nullApiUrl');syncApi()});
 syncApi();
 promptBox.addEventListener('input',syncApi);
 function addMessage(role,text){const empty=document.querySelector('#messages .empty');if(empty)empty.remove();const el=document.createElement('div');el.className='msg '+(role==='user'?'user':'system');const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'ВЫ':'NULL';const body=document.createElement('div');body.textContent=text;el.append(who,body);document.getElementById('messages').append(el);el.scrollIntoView({block:'nearest'});return el}
-async function sendMessage(){const text=promptBox.value.trim(),url=localStorage.getItem('nullApiUrl');if(!text||!url)return;promptBox.value='';syncApi();addMessage('user',text);history.push({role:'user',content:text});const wait=addMessage('assistant','Обработка запроса…');send.disabled=true;try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,knowledge:retrieveKnowledge(text)})});const data=await res.json();if(!res.ok)throw new Error(data.error||('HTTP '+res.status));wait.lastChild.textContent=data.answer;history.push({role:'assistant',content:data.answer});}catch(e){wait.lastChild.textContent='Ошибка подключения: '+e.message;history.pop();}finally{syncApi()}}
+async function sendMessage(){const text=promptBox.value.trim(),url=localStorage.getItem('nullApiUrl');if(!text||!url)return;await knowledgePromise;promptBox.value='';syncApi();addMessage('user',text);history.push({role:'user',content:text});const wait=addMessage('assistant','Обработка запроса…');send.disabled=true;try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,knowledge:retrieveKnowledge(text)})});const data=await res.json();if(!res.ok)throw new Error(data.error||('HTTP '+res.status));wait.lastChild.textContent=data.answer;history.push({role:'assistant',content:data.answer});}catch(e){wait.lastChild.textContent='Ошибка подключения: '+e.message;history.pop();}finally{syncApi()}}
 send.addEventListener('click',sendMessage);
 promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
 let docs=[];
@@ -132,7 +133,7 @@ function retrieveKnowledge(query){
  const selected=candidates.slice(0,7).map(x=>x.text);
  return selected.length?selected.join('\n\n---\n\n').slice(0,12000):'В загруженных документах не найден явно подходящий фрагмент. Не утверждай, что база подтвердила ответ.';
 }
-loadBuiltInKnowledge();
+knowledgePromise=loadBuiltInKnowledge();
 </script>
 </body>
 </html>
