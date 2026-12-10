@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b0f">
+<title>NULL AI — Intelligence without a persona</title>
+<style>
+:root{color-scheme:dark;--bg:#090b0f;--panel:#10141b;--panel2:#0c1016;--line:#202936;--muted:#778393;--text:#e7edf5;--accent:#c8d4e3;--green:#9ad7b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#172130 0%,transparent 55%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh;max-width:1600px;margin:auto}
+aside{border-right:1px solid var(--line);padding:22px 16px;background:#0a0d12d9;display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 5px}.mark{width:30px;height:30px;border:1px solid #657386;display:grid;place-items:center;font-weight:700;letter-spacing:-2px;color:#dce6f2}.brand strong{letter-spacing:2.5px;font-size:13px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.3px;margin-top:1px}
+.navlabel{color:#596575;font-size:10px;letter-spacing:1.7px;padding:0 9px;margin-bottom:7px}.nav button,.newchat{width:100%;border:1px solid transparent;background:transparent;color:#9aa6b5;text-align:left;padding:10px 11px;border-radius:7px;margin:2px 0}.nav button:hover,.nav button.active{background:#151c26;border-color:#263242;color:#edf3fa}.newchat{border:1px solid #344253;color:#dbe5f0;text-align:center}
+.sidebottom{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}.status{display:flex;align-items:center;gap:8px;color:#9eabb9;font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:#d5a56d;box-shadow:0 0 10px #d5a56d55}.sidebottom p{font-size:10px;color:#596575;margin:9px 0 0}
+main{display:flex;flex-direction:column;min-width:0;min-height:100vh}.top{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;color:#8793a2;font-size:11px;letter-spacing:1px}.topright{display:flex;gap:18px;align-items:center}.tag{border:1px solid #394656;border-radius:4px;padding:4px 8px;color:#aeb9c7;font-size:10px}
+.content{width:min(900px,100%);margin:0 auto;padding:55px 28px 24px;flex:1;display:flex;flex-direction:column}.hero{margin:0 auto 34px;text-align:center}.eyebrow{font-size:10px;color:#8290a1;letter-spacing:3px}.hero h1{font-size:clamp(36px,6vw,58px);letter-spacing:8px;font-weight:500;margin:13px 0 3px}.hero p{color:#788596;margin:0;font-size:13px}.rule{height:1px;width:75px;background:#536174;margin:21px auto}
+.notice{border:1px solid #463b2d;background:#17140f;color:#bca98e;border-radius:7px;padding:11px 14px;font-size:12px;margin-bottom:22px}.notice b{color:#e0c69f;font-weight:600}
+.chat{display:flex;flex-direction:column;gap:17px;flex:1;min-height:190px}.empty{margin:auto;text-align:center;color:#697687;font-size:12px}.empty .symbol{font-size:25px;color:#455366;margin-bottom:8px}.msg{max-width:82%;padding:13px 15px;border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-end;background:#151d28;border-color:#2c3a4b}.msg.system{align-self:flex-start;background:#0e131a;color:#c4cfdb}.msg .who{font-size:9px;letter-spacing:1.5px;color:#738296;margin-bottom:6px}
+.composer{border:1px solid #2b3746;background:#0d1219;border-radius:9px;padding:10px;margin-top:22px}.composer textarea{display:block;width:100%;resize:vertical;min-height:54px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);padding:7px 8px}.composer textarea::placeholder{color:#657283}.composebottom{display:flex;justify-content:space-between;align-items:center;padding:5px 4px 1px}.hint{font-size:10px;color:#647183}.send{border:1px solid #596b80;background:#dbe5ef;color:#111923;border-radius:5px;padding:7px 14px;font-weight:650}.send:disabled{opacity:.35;cursor:not-allowed}
+.footer{padding:15px 28px 20px;text-align:center;color:#4e5a69;font-size:10px;letter-spacing:.5px}
+.panel{display:none}.panel.active{display:block}.sectiontitle{font-size:18px;font-weight:500;letter-spacing:1px;margin:0 0 7px}.sub{color:#7d8998;font-size:12px;margin:0 0 22px}.box{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:17px;margin-bottom:13px}.box h3{font-size:12px;font-weight:600;letter-spacing:1px;margin:0 0 8px}.box p{color:#8793a2;font-size:12px;margin:0}.metric{font-size:26px;margin:4px 0;color:#dce6f1}.upload{display:inline-block;margin-top:14px;border:1px solid #46566a;border-radius:5px;padding:8px 12px;color:#d7e1ed;cursor:pointer}.upload input{display:none}.filelist{margin-top:12px;color:#9eabb9;font-size:12px}.fileitem{padding:9px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.fileitem button{background:none;border:0;color:#bd8c8c}
+@media(max-width:700px){.shell{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:12px 14px;gap:10px}.brand{padding:0}.nav{display:flex;overflow:auto}.navlabel{display:none}.nav button{white-space:nowrap;width:auto;padding:7px 10px}.newchat{width:auto;margin-left:auto;padding:7px 12px}.sidebottom{display:none}.top{height:48px;padding:0 16px}.content{padding:35px 16px 18px}.hero h1{letter-spacing:5px}.msg{max-width:94%}.footer{padding:12px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand"><div class="mark">N/</div><div><strong>NULL AI</strong><small>INTELLIGENCE WITHOUT A PERSONA</small></div></div>
+  <button class="newchat" id="newChat">＋ Новый диалог</button>
+  <div><div class="navlabel">СИСТЕМА</div><nav class="nav">
+    <button class="active" data-panel="chat">Диалог</button>
+    <button data-panel="database">База знаний</button>
+    <button data-panel="status">Архитектура</button>
+  </nav></div>
+  <div class="sidebottom"><div class="status"><span class="dot"></span><span>CORE НЕ ПОДКЛЮЧЁН</span></div><p>Прототип интерфейса · build 0.1</p></div>
+</aside>
+<main>
+  <header class="top"><span>NULL SYSTEM / <span id="crumb">DIALOGUE</span></span><div class="topright"><span class="tag">LOCAL INTERFACE</span><span>v0.1.0</span></div></header>
+  <div class="content">
+    <section class="panel active" id="chat">
+      <div class="hero"><div class="eyebrow">INDEPENDENT SYSTEM PROJECT</div><h1>NULL AI</h1><p>Интеллект без искусственной личности.</p><div class="rule"></div></div>
+      <div class="notice"><b>Честный статус:</b> языковая модель ещё не подключена. Этот интерфейс не выдаёт себя за работающий ИИ.</div>
+      <div class="chat" id="messages"><div class="empty"><div class="symbol">⌁</div>Ожидание подключения NULL CORE</div></div>
+      <div class="composer"><textarea id="prompt" placeholder="Введите запрос… (пока доступен только интерфейс)" rows="2"></textarea><div class="composebottom"><span class="hint">ENTER — отправить · SHIFT + ENTER — новая строка</span><button class="send" id="send" disabled>Отправить ↗</button></div></div>
+    </section>
+    <section class="panel" id="database">
+      <h2 class="sectiontitle">БАЗА ЗНАНИЙ</h2><p class="sub">Локальный прототип импорта текстовых источников. Файлы остаются в этом браузере и не отправляются на сервер.</p>
+      <div class="box"><h3>КОЛЛЕКЦИЯ</h3><div class="metric" id="fileCount">0</div><p>Добавленных текстовых файлов</p><label class="upload">＋ Импортировать .txt / .md<input type="file" id="fileInput" accept=".txt,.md,text/plain" multiple></label><div class="filelist" id="fileList">Источники ещё не добавлены.</div></div>
+      <div class="box"><h3>ОБЪЁМ ДАННЫХ</h3><div class="metric" id="tokenCount">0</div><p>Приблизительное количество токенов (оценка по символам, не точный токенизатор).</p></div>
+      <div class="notice">Импорт сейчас нужен для проверки структуры. Поиск по документам, векторные индексы и подключение к модели будут отдельными этапами.</div>
+    </section>
+    <section class="panel" id="status">
+      <h2 class="sectiontitle">АРХИТЕКТУРА СИСТЕМЫ</h2><p class="sub">Компоненты, которые предстоит реализовать. Ничего не помечено готовым без фактической реализации.</p>
+      <div class="box"><h3>01 / NULL CORE</h3><p>Языковая модель. Будет выбрана и подключена отдельно; провайдер и версия будут отображаться явно.</p></div>
+      <div class="box"><h3>02 / NULL DATABASE</h3><p>Собственная коллекция документов. Цель первого набора — не менее 1 000 000 токенов после очистки и дедупликации.</p></div>
+      <div class="box"><h3>03 / NULL RETRIEVAL</h3><p>Индексирование, поиск релевантных фрагментов и передача источников модели.</p></div>
+      <div class="box"><h3>04 / NULL MEMORY</h3><p>Отдельное хранилище памяти с понятным управлением и возможностью очистки.</p></div>
+      <div class="box"><h3>05 / NULL API</h3><p>Серверный слой. Секретные ключи не будут храниться в браузере или публичном репозитории.</p></div>
+      <div class="box"><h3>06 / NULL INTERFACE</h3><p>Текущая версия: адаптивный интерфейс, навигация и локальный импорт текстовых файлов.</p></div>
+    </section>
+  </div>
+  <div class="footer">NULL AI DOES NOT CLAIM CAPABILITIES THAT ARE NOT CONNECTED.</div>
+</main>
+</div>
+<script>
+const tabs=[...document.querySelectorAll('[data-panel]')], panels=[...document.querySelectorAll('.panel')];
+function show(name){tabs.forEach(b=>b.classList.toggle('active',b.dataset.panel===name));panels.forEach(p=>p.classList.toggle('active',p.id===name));document.getElementById('crumb').textContent=name.toUpperCase()}
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.panel)));
+document.getElementById('newChat').addEventListener('click',()=>{document.getElementById('messages').innerHTML='<div class="empty"><div class="symbol">⌁</div>Ожидание подключения NULL CORE</div>';document.getElementById('prompt').value='';show('chat')});
+const promptBox=document.getElementById('prompt'),send=document.getElementById('send');
+promptBox.addEventListener('input',()=>send.disabled=!promptBox.value.trim());
+promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();}});
+send.addEventListener('click',()=>{});
+let docs=[];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('fileInput').addEventListener('change',async e=>{
+ for(const f of e.target.files){if(!docs.some(d=>d.name===f.name)){docs.push({name:f.name,text:await f.text()})}}
+ renderDocs();e.target.value='';
+});
+function renderDocs(){
+ document.getElementById('fileCount').textContent=docs.length;
+ const chars=docs.reduce((n,d)=>n+d.text.length,0);
+ document.getElementById('tokenCount').textContent=Math.round(chars/4).toLocaleString('ru-RU');
+ document.getElementById('fileList').innerHTML=docs.length?docs.map((d,i)=>`<div class="fileitem"><span>${esc(d.name)} · ${d.text.length.toLocaleString('ru-RU')} символов</span><button data-remove="${i}">Удалить</button></div>`).join(''):'Источники ещё не добавлены.';
+ document.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{docs.splice(Number(b.dataset.remove),1);renderDocs()}));
+}
+</script>
+</body>
+</html>
