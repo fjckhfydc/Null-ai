@@ -77,7 +77,7 @@ let docs=[];
 let databaseState='loading';
 let databaseErrors=[];
 function syncApi(){const u=localStorage.getItem('nullApiUrl')||'';if(apiInput)apiInput.value=u;if(apiStatus)apiStatus.textContent=u?'Адрес сервера сохранён в этом браузере.':'Сервер модели не подключён — сообщения можно писать, но получить ответ пока нельзя.';const status=document.getElementById('coreStatus');if(status)status.textContent=u?'СЕРВЕР УКАЗАН':'МОДЕЛЬ НЕ ПОДКЛЮЧЕНА';send.disabled=!promptBox.value.trim();updateConnectionNotice()}
-document.getElementById('saveApi').addEventListener('click',()=>{const u=apiInput.value.trim().replace(/\\/+$/,'');if(u&&!/^https:\\/\\//i.test(u)){apiStatus.textContent='Нужен HTTPS-адрес.';return}if(u)localStorage.setItem('nullApiUrl',u);else localStorage.removeItem('nullApiUrl');syncApi()});
+document.getElementById('saveApi').addEventListener('click',()=>{const u=apiInput.value.trim().replace(/\/+$/,'');if(u&&!/^https:\/\//i.test(u)){apiStatus.textContent='Нужен HTTPS-адрес.';return}if(u)localStorage.setItem('nullApiUrl',u);else localStorage.removeItem('nullApiUrl');syncApi()});
 syncApi();
 promptBox.addEventListener('input',syncApi);
 function addMessage(role,text){const empty=document.querySelector('#messages .empty');if(empty)empty.remove();const el=document.createElement('div');el.className='msg '+(role==='user'?'user':'system');const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'ВЫ':'NULL';const body=document.createElement('div');body.textContent=text;el.append(who,body);document.getElementById('messages').append(el);el.scrollIntoView({block:'nearest'});return el}
