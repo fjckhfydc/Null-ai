@@ -118,20 +118,21 @@ function retrieveKnowledge(query){
   const sections=doc.text.split(/(?=^## )/m);
   for(const section of sections){
    const heading=(section.match(/^## .*$/m)||[''])[0];
-   const paragraphs=section.split(/\\n\\s*\\n/).filter(p=>p.trim().length>120);
+   const paragraphs=section.split(/\n\s*\n/).filter(p=>p.trim().length>120);
    for(const paragraph of paragraphs){
     const body=paragraph.trim();
     const hay=(heading+' '+body).toLowerCase();
     let score=0;
     for(const term of terms)if(hay.includes(term))score+=term.length>6?2:1;
-    if(score>0)candidates.push({score,text:'['+doc.name+' / '+heading.replace(/^## /,'')+']\\n'+body});
+    if(score>0)candidates.push({score,text:'['+doc.name+' / '+heading.replace(/^## /,'')+']\n'+body});
    }
   }
  }
  candidates.sort((a,b)=>b.score-a.score);
  const selected=candidates.slice(0,7).map(x=>x.text);
- return selected.length?selected.join('\\n\\n---\\n\\n').slice(0,12000):'В загруженных документах не найден явно подходящий фрагмент. Не утверждай, что база подтвердила ответ.';
+ return selected.length?selected.join('\n\n---\n\n').slice(0,12000):'В загруженных документах не найден явно подходящий фрагмент. Не утверждай, что база подтвердила ответ.';
 }
+loadBuiltInKnowledge();
 </script>
 </body>
 </html>
