@@ -1,0 +1,12 @@
+{
+  "name": "null-ai-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend API for NULL AI",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
