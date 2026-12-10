@@ -33,16 +33,16 @@ main{display:flex;flex-direction:column;min-width:0;min-height:100vh}.top{height
     <button data-panel="database">База знаний</button>
     <button data-panel="status">Архитектура</button>
   </nav></div>
-  <div class="sidebottom"><div class="status"><span class="dot"></span><span>CORE НЕ ПОДКЛЮЧЁН</span></div><p>Прототип интерфейса · build 0.1</p></div>
+  <div class="sidebottom"><div class="status"><span class="dot"></span><span id="coreStatus">CORE НЕ ПОДКЛЮЧЁН</span></div><p>Прототип интерфейса · build 0.1</p></div>
 </aside>
 <main>
   <header class="top"><span>СИСТЕМА NULL / <span id="crumb">ДИАЛОГ</span></span><div class="topright"><span class="tag">РУССКИЙ · RU</span><span>версия 0.1.0</span></div></header>
   <div class="content">
     <section class="panel active" id="chat">
       <div class="hero"><div class="eyebrow">НЕЗАВИСИМЫЙ ПРОЕКТ ИИ</div><h1>NULL AI</h1><p>Интеллект без искусственной личности.</p><div class="rule"></div></div>
-      <div class="notice"><b>Честный статус:</b> языковая модель ещё не подключена. Этот интерфейс не выдаёт себя за работающий ИИ.</div>
+      <div class="notice"><b>Честный статус:</b> языковая модель ещё не подключена. Подключи сервер NULL CORE в разделе «Архитектура», чтобы начать диалог.</div>
       <div class="chat" id="messages"><div class="empty"><div class="symbol">⌁</div>Ожидание подключения NULL CORE</div></div>
-      <div class="composer"><textarea id="prompt" placeholder="Введите запрос… (пока доступен только интерфейс)" rows="2"></textarea><div class="composebottom"><span class="hint">ENTER — отправить · SHIFT + ENTER — новая строка</span><button class="send" id="send" disabled>Отправить ↗</button></div></div>
+      <div class="composer"><textarea id="prompt" placeholder="Напишите сообщение NULL…" rows="2"></textarea><div class="composebottom"><span class="hint">ENTER — отправить · SHIFT + ENTER — новая строка</span><button class="send" id="send" disabled>Отправить ↗</button></div></div>
     </section>
     <section class="panel" id="database">
       <h2 class="sectiontitle">БАЗА ЗНАНИЙ</h2><p class="sub">Локальный прототип импорта текстовых источников. Файлы остаются в этом браузере и не отправляются на сервер.</p>
@@ -52,6 +52,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:100vh}.top{height
     </section>
     <section class="panel" id="status">
       <h2 class="sectiontitle">АРХИТЕКТУРА СИСТЕМЫ</h2><p class="sub">Компоненты, которые предстоит реализовать. Ничего не помечено готовым без фактической реализации.</p>
+            <div class="box"><h3>ПОДКЛЮЧЕНИЕ NULL CORE</h3><p>Укажи адрес развёрнутого серверного Worker. Секретный ключ модели хранится только на сервере, не в этом сайте.</p><input id="apiUrl" type="url" placeholder="https://null-core.ИМЯ.workers.dev" style="width:100%;margin-top:12px;padding:10px;background:#090d13;border:1px solid #344253;border-radius:5px;color:#e7edf5"><button id="saveApi" class="send" style="margin-top:10px">Сохранить адрес</button><p id="apiStatus" style="margin-top:10px">Сервер не подключён.</p></div>
       <div class="box"><h3>01 / NULL CORE</h3><p>Языковая модель. Будет выбрана и подключена отдельно; провайдер и версия будут отображаться явно.</p></div>
       <div class="box"><h3>02 / NULL DATABASE</h3><p>Собственная коллекция документов. Цель первого набора — не менее 1 000 000 токенов после очистки и дедупликации.</p></div>
       <div class="box"><h3>03 / NULL RETRIEVAL</h3><p>Индексирование, поиск релевантных фрагментов и передача источников модели.</p></div>
@@ -69,7 +70,7 @@ function show(name){tabs.forEach(b=>b.classList.toggle('active',b.dataset.panel=
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.panel)));
 document.getElementById('newChat').addEventListener('click',()=>{document.getElementById('messages').innerHTML='<div class="empty"><div class="symbol">⌁</div>Ожидание подключения NULL CORE</div>';document.getElementById('prompt').value='';show('chat')});
 const promptBox=document.getElementById('prompt'),send=document.getElementById('send');
-promptBox.addEventListener('input',()=>send.disabled=!promptBox.value.trim());
+promptBox.addEventListener('input',()=>send.disabled=!promptBox.value.trim()||!localStorage.getItem('nullApiUrl'));
 promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();}});
 send.addEventListener('click',()=>{});
 let docs=[];
