@@ -40,7 +40,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:100vh}.top{height
   <div class="content">
     <section class="panel active" id="chat">
       <div class="hero"><div class="eyebrow">НЕЗАВИСИМЫЙ ПРОЕКТ ИИ</div><h1>NULL AI</h1><p>Интеллект без искусственной личности.</p><div class="rule"></div></div>
-      <div class="notice"><b>Честный статус:</b> языковая модель ещё не подключена. Подключи сервер NULL CORE в разделе «Архитектура», чтобы начать диалог.</div>
+      <div class="notice" id="connectionNotice"><b>База знаний:</b> проверяем подключение встроенных материалов…</div>
       <div class="chat" id="messages"><div class="empty"><div class="symbol">⌁</div>Ожидание подключения NULL CORE</div></div>
       <div class="composer"><textarea id="prompt" placeholder="Напишите сообщение NULL…" rows="2"></textarea><div class="composebottom"><span class="hint">ENTER — отправить · SHIFT + ENTER — новая строка</span><button class="send" id="send" disabled>Отправить ↗</button></div></div>
     </section>
@@ -73,12 +73,12 @@ const promptBox=document.getElementById('prompt'),send=document.getElementById('
 const apiInput=document.getElementById('apiUrl'), apiStatus=document.getElementById('apiStatus');
 const history=[];
 let knowledgePromise=Promise.resolve();
-function syncApi(){const u=localStorage.getItem('nullApiUrl')||'';if(apiInput)apiInput.value=u;if(apiStatus)apiStatus.textContent=u?'Адрес сервера сохранён в этом браузере.':'Сервер не подключён.';const status=document.getElementById('coreStatus');if(status)status.textContent=u?'АДРЕС CORE УКАЗАН':'CORE НЕ ПОДКЛЮЧЁН';send.disabled=!promptBox.value.trim()||!u}
+function syncApi(){const u=localStorage.getItem('nullApiUrl')||'';if(apiInput)apiInput.value=u;if(apiStatus)apiStatus.textContent=u?'Адрес сервера сохранён в этом браузере.':'Сервер модели не подключён — сообщения можно писать, но получить ответ пока нельзя.';const status=document.getElementById('coreStatus');if(status)status.textContent=u?'СЕРВЕР УКАЗАН':'МОДЕЛЬ НЕ ПОДКЛЮЧЕНА';send.disabled=!promptBox.value.trim();updateConnectionNotice()}
 document.getElementById('saveApi').addEventListener('click',()=>{const u=apiInput.value.trim().replace(/\\/+$/,'');if(u&&!/^https:\\/\\//i.test(u)){apiStatus.textContent='Нужен HTTPS-адрес.';return}if(u)localStorage.setItem('nullApiUrl',u);else localStorage.removeItem('nullApiUrl');syncApi()});
 syncApi();
 promptBox.addEventListener('input',syncApi);
 function addMessage(role,text){const empty=document.querySelector('#messages .empty');if(empty)empty.remove();const el=document.createElement('div');el.className='msg '+(role==='user'?'user':'system');const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'ВЫ':'NULL';const body=document.createElement('div');body.textContent=text;el.append(who,body);document.getElementById('messages').append(el);el.scrollIntoView({block:'nearest'});return el}
-async function sendMessage(){const text=promptBox.value.trim(),url=localStorage.getItem('nullApiUrl');if(!text||!url)return;await knowledgePromise;promptBox.value='';syncApi();addMessage('user',text);history.push({role:'user',content:text});const wait=addMessage('assistant','Обработка запроса…');send.disabled=true;try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,knowledge:retrieveKnowledge(text)})});const data=await res.json();if(!res.ok)throw new Error(data.error||('HTTP '+res.status));wait.lastChild.textContent=data.answer;history.push({role:'assistant',content:data.answer});}catch(e){wait.lastChild.textContent='Ошибка подключения: '+e.message;history.pop();}finally{syncApi()}}
+async function sendMessage(){const text=promptBox.value.trim(),url=localStorage.getItem('nullApiUrl');if(!text)return;if(!url){addMessage('user',text);addMessage('assistant','Сообщение отображено в диалоге, но ответ пока невозможен: сервер языковой модели не подключён. База знаний загружается отдельно и не является самой языковой моделью. Откройте раздел «Архитектура» для подключения Worker.');promptBox.value='';syncApi();return;}await knowledgePromise;promptBox.value='';syncApi();addMessage('user',text);history.push({role:'user',content:text});const wait=addMessage('assistant','Обработка запроса…');send.disabled=true;try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,knowledge:retrieveKnowledge(text)})});const data=await res.json();if(!res.ok)throw new Error(data.error||('HTTP '+res.status));wait.lastChild.textContent=data.answer;history.push({role:'assistant',content:data.answer});}catch(e){wait.lastChild.textContent='Ошибка подключения: '+e.message;history.pop();}finally{syncApi()}}
 send.addEventListener('click',sendMessage);
 promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
 let docs=[];
@@ -87,11 +87,13 @@ document.getElementById('fileInput').addEventListener('change',async e=>{
  for(const f of e.target.files){if(!docs.some(d=>d.name===f.name)){docs.push({name:f.name,text:await f.text()})}}
  renderDocs();e.target.value='';
 });
+function updateConnectionNotice(){const el=document.getElementById('connectionNotice');if(!el)return;const loaded=docs.length;const url=localStorage.getItem('nullApiUrl')||'';el.innerHTML=loaded?'<b>База знаний подключена:</b> загружено '+loaded+' источника(ов). '+(url?'Сервер модели указан.':'Сервер модели пока не подключён — можно писать сообщения, но для ответов нужно подключить Worker.'):'<b>База знаний загружается:</b> встроенные файлы ещё не подтверждены.';}
 function renderDocs(){
  document.getElementById('fileCount').textContent=docs.length;
  const chars=docs.reduce((n,d)=>n+d.text.length,0);
  document.getElementById('tokenCount').textContent=Math.round(chars/4).toLocaleString('ru-RU');
  document.getElementById('fileList').innerHTML=docs.length?docs.map((d,i)=>`<div class="fileitem"><span>${esc(d.name)} · ${d.text.length.toLocaleString('ru-RU')} символов</span><button data-remove="${i}">Удалить</button></div>`).join(''):'Источники ещё не добавлены.';
+ updateConnectionNotice();
  document.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{docs.splice(Number(b.dataset.remove),1);renderDocs()}));
 }
 
