@@ -68,7 +68,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:100vh}.top{height
 const tabs=[...document.querySelectorAll('[data-panel]')], panels=[...document.querySelectorAll('.panel')];
 function show(name){tabs.forEach(b=>b.classList.toggle('active',b.dataset.panel===name));panels.forEach(p=>p.classList.toggle('active',p.id===name));document.getElementById('crumb').textContent=({chat:'ДИАЛОГ',database:'БАЗА ЗНАНИЙ',status:'АРХИТЕКТУРА'})[name]||name}
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.panel)));
-document.getElementById('newChat').addEventListener('click',()=>{document.getElementById('messages').innerHTML='<div class="empty"><div class="symbol">⌁</div>Ожидание подключения NULL CORE</div>';document.getElementById('prompt').value='';show('chat')});
+document.getElementById('newChat').addEventListener('click',()=>{document.getElementById('messages').innerHTML='<div class="empty"><div class="symbol">⌁</div>Ожидание подключения NULL CORE</div>';document.getElementById('prompt').value='';history.length=0;syncApi();show('chat')});
 const promptBox=document.getElementById('prompt'),send=document.getElementById('send');
 const apiInput=document.getElementById('apiUrl'), apiStatus=document.getElementById('apiStatus');
 const history=[];
